@@ -1,0 +1,583 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Period Positive — Tracker & Wellness</title>
+<style>
+:root{
+  --bg:#0f1724; --card:#0b1220; --muted:#93a0b3;
+  --accent1:#ff7aa2; --accent2:#7ad3ff; --accent3:#ffd36b;
+  --glass: rgba(255,255,255,0.04);
+  --radius:14px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:linear-gradient(180deg,#071024 0%, #071a2b 50%, #071824 100%);
+  color: #e6eef7;
+  padding:24px;
+  -webkit-font-smoothing:antialiased;
+}
+.app{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start;}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:var(--radius);padding:18px;box-shadow:0 6px 30px rgba(2,6,23,0.6);}
+.logo{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2));font-weight:800;color:#05102a;}
+.tab-buttons{display:flex;gap:8px;flex-wrap:wrap;}
+.tab-buttons button{background:var(--glass);border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600;}
+.tab-buttons button[aria-selected="true"]{background:linear-gradient(90deg,rgba(255,122,162,0.12),rgba(122,211,255,0.06));color:#fff;}
+.stat{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px;border-radius:12px;width:100%;}
+.stat h3{margin:0;font-size:13px;color:var(--muted)}.stat p{margin:6px 0 0;font-size:18px;font-weight:700}
+button.primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none;padding:10px 14px;color:#05102a;border-radius:10px;cursor:pointer;font-weight:700;}
+.card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:12px;}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
+.cal .day{background:rgba(255,255,255,0.02);padding:10px;min-height:64px;border-radius:8px;font-size:13px;display:flex;flex-direction:column;justify-content:space-between;}
+.cal .day.flow{outline:2px solid rgba(255,122,162,0.26);background:linear-gradient(180deg,rgba(255,122,162,0.08),rgba(255,122,162,0.02));}
+.affirm{font-weight:700;color:var(--accent1);font-size:16px}
+@media (max-width:960px){.app{grid-template-columns:1fr}}
+
+/* 🌊 Hidden Chatbot */
+#mystery-bottle {
+  position: fixed; bottom: 20px; right: 20px; font-size: 28px;
+  cursor: pointer; animation: float 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(255,122,162,0.6));
+}
+@keyframes float {0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#chat-window {
+  position: fixed; bottom: 70px; right: 20px; width: 320px;
+  background: rgba(15,23,36,0.98);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 14px; box-shadow: 0 6px 30px rgba(0,0,0,0.4);
+  display: none; flex-direction: column;
+  max-height: 400px;
+}
+#chat-header {
+  padding: 10px;
+  background: linear-gradient(90deg,var(--accent1),var(--accent2));
+  color: #05102a; font-weight: 700; text-align: center;
+  border-radius: 14px 14px 0 0;
+}
+#chat-log {max-height: 260px; overflow-y: auto; padding: 10px; font-size: 14px; background: rgba(255,255,255,0.01);}
+.chat-msg{margin:6px 0;padding:8px;border-radius:10px;}
+.chat-msg.you{background:rgba(122,211,255,0.06);color:var(--accent2);text-align:right}
+.chat-msg.bot{background:rgba(255,122,162,0.04);color:var(--accent1);text-align:left}
+#chat-input {display: flex; gap: 6px; padding: 10px;}
+#chat-input input {flex: 1; padding: 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); background: transparent; color: #fff;}
+#chat-input button {background: linear-gradient(90deg,var(--accent1),var(--accent2)); border: none; border-radius: 10px; padding: 6px 10px; color: #05102a; font-weight: 700;}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="title" style="display:flex;gap:10px;align-items:center">
+      <div class="logo">PP</div>
+      <div>
+        <div style="font-size:14px">Period Positive</div>
+        <div style="font-size:12px;color:var(--muted)">Wellness, tracker & affirmations</div>
+      </div>
+    </div>
+
+    <div class="tabs" style="margin-top:12px">
+      <div class="tab-buttons" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="overview">Overview</button>
+        <button role="tab" aria-selected="false" data-tab="tracker">Tracker</button>
+        <button role="tab" aria-selected="false" data-tab="calendar">Calendar</button>
+        <button role="tab" aria-selected="false" data-tab="tips">Tips</button>
+        <button role="tab" aria-selected="false" data-tab="settings">Settings</button>
+      </div>
+
+      <div style="margin-top:14px">
+        <div style="font-size:13px;color:var(--muted)">Next predicted period</div>
+        <div style="font-weight:800;font-size:18px;margin-top:6px" id="nextPeriod">—</div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+        <div class="stat"><h3>Cycle length</h3><p id="cycleLen">28 days</p></div>
+        <div class="stat"><h3>Avg flow</h3><p id="avgFlow">Moderate</p></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="font-size:13px;color:var(--muted)">Quick affirmation</div>
+        <div class="affirm" id="affirmation">You are strong. Your body is normal.</div>
+        <button class="primary" id="newAffirm" style="margin-top:8px;">New affirmation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel content">
+    <section id="overview" class="tab" aria-hidden="false">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Overview</h2>
+        <div style="color:var(--muted)">Summary</div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <label style="display:block;font-size:13px;color:var(--muted);margin-bottom:6px">Last period start</label>
+        <div id="lastStart">—</div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 8px 0">Notes & Insights</h3>
+        <div id="insights" style="color:var(--muted)">No notes yet.</div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 8px 0">Mood summary (last entries)</h3>
+        <div id="moodSummary" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+      </div>
+    </section>
+
+    <section id="tracker" class="tab" aria-hidden="true" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Tracker</h2>
+        <div style="color:var(--muted)">Log today</div>
+      </div>
+      <div class="card" style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:220px">
+          <label for="date">Date</label>
+          <input id="date" type="date" />
+          <label style="margin-top:8px">Flow</label>
+          <select id="flow">
+            <option>None</option>
+            <option>Light</option>
+            <option selected>Moderate</option>
+            <option>Heavy</option>
+          </select>
+
+          <label style="margin-top:8px">Mood</label>
+          <div style="display:flex;gap:8px">
+            <button class="chip" data-mood="😌">😌</button>
+            <button class="chip" data-mood="😊">😊</button>
+            <button class="chip" data-mood="😔">😔</button>
+            <button class="chip" data-mood="😡">😡</button>
+            <button class="chip" data-mood="🤒">🤒</button>
+          </div>
+
+          <label style="margin-top:8px">Symptoms</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label class="chip"><input type="checkbox" data-symptom="Cramps" /> Cramps</label>
+            <label class="chip"><input type="checkbox" data-symptom="Bloating" /> Bloating</label>
+            <label class="chip"><input type="checkbox" data-symptom="Headache" /> Headache</label>
+            <label class="chip"><input type="checkbox" data-symptom="Fatigue" /> Fatigue</label>
+          </div>
+
+          <label style="margin-top:8px">Notes</label>
+          <textarea id="note" rows="3" placeholder="Optional..." style="width:100%;padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit"></textarea>
+
+          <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+            <button id="saveEntry" class="primary">Save</button>
+          </div>
+        </div>
+
+        <div style="min-width:260px">
+          <div class="card">
+            <h3 style="margin-top:0">Recent entries</h3>
+            <div id="recent" style="color:var(--muted)"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendar" class="tab" aria-hidden="true" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Calendar</h2>
+        <div style="color:var(--muted)">Predicted windows highlighted</div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="margin:0">Show month:</label>
+          <input id="calMonth" type="month" />
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="cal" id="calendarGrid"></div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin-top:8px">
+            <div style="padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)">◻ Normal day</div>
+            <div style="padding:6px 8px;border-radius:999px;background:linear-gradient(90deg,var(--accent3),transparent)">🔵 Predicted</div>
+            <div style="padding:6px 8px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),transparent)">🩸 Flow</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tips" class="tab" aria-hidden="true" style="display:none">
+      <h2 style="margin-top:0">Tips & Resources</h2>
+      <div class="grid" style="margin-top:12px">
+        <div class="card">
+          <h3 style="margin:0 0 8px 0">Self-care ideas</h3>
+          <ul style="margin:0;color:var(--muted)">
+            <li>Warm compress for cramps</li>
+            <li>Gentle movement: walk or yoga</li>
+            <li>Hydrate and prioritize sleep</li>
+            <li>Track patterns to anticipate needs</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="tab" aria-hidden="true" style="display:none">
+      <h2 style="margin-top:0">Settings</h2>
+      <div class="card" style="margin-top:12px">
+        <label>Average cycle length (days)</label>
+        <input id="cycleInput" type="number" min="21" max="40" value="28" />
+        <label style="margin-top:8px">Average period length (days)</label>
+        <input id="periodInput" type="number" min="2" max="10" value="5" />
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+          <button id="saveSettings" class="primary">Save</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin:0 0 8px 0">Backup & Privacy</h3>
+        <div style="color:var(--muted)">
+          Your data is stored locally in your browser. You can export and import a JSON backup.
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="exportBtn">Export JSON</button>
+          <button id="importBtn">Import JSON</button>
+          <input id="importFile" type="file" accept=".json" style="display:none" />
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 🌊 Hidden Chatbot Easter Egg -->
+<div id="mystery-bottle" title="Psst... something’s hidden 👀">🍶</div>
+<div id="chat-window" role="dialog" aria-hidden="true">
+  <div id="chat-header">Mystery Chat 💬</div>
+  <div id="chat-log" aria-live="polite"></div>
+  <div id="chat-input">
+    <input type="text" id="userMsg" placeholder="Say hi..." />
+    <button id="sendBtn">Send</button>
+  </div>
+</div>
+
+<script>
+/* ---------------------------
+   App state & helpers
+   --------------------------- */
+const STATE_KEY = 'period_positive_state_v1';
+let state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+
+// sensible defaults + demo data if empty
+state.cycleLength = state.cycleLength || 28;
+state.periodLength = state.periodLength || 5;
+state.entries = state.entries || [];
+state.lastStart = state.lastStart || null;
+
+// If no entries exist, add demo entries for clarity (you can remove this)
+if(state.entries.length === 0){
+  const todayISO = (d=>{ const dt=new Date(d); dt.setMinutes(dt.getMinutes()-dt.getTimezoneOffset()); return dt.toISOString().slice(0,10); })(new Date());
+  // sample entries
+  state.entries = [
+    { date: todayISO, flow: "Moderate", mood: "😊", symptoms: ["Bloating"], note: "Feeling okay." },
+  ];
+  // set lastStart if flow exists on a recent date
+  state.lastStart = state.lastStart || state.entries.slice().reverse().find(e=>e.flow && e.flow!=='None')?.date || null;
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
+
+/* Utilities */
+function saveState(){ localStorage.setItem(STATE_KEY, JSON.stringify(state)); renderAll(); }
+function formatDate(d){ if(!d) return '—'; return new Date(d + 'T00:00:00').toLocaleDateString(); }
+function isoDate(d){ const dt = new Date(d); dt.setMinutes(dt.getMinutes() - dt.getTimezoneOffset()); return dt.toISOString().slice(0,10); }
+
+/* ---------------------------
+   Rendering
+   --------------------------- */
+function renderAll(){
+  document.getElementById('cycleLen').textContent = state.cycleLength + ' days';
+  document.getElementById('avgFlow').textContent = getMostCommonFlow();
+  document.getElementById('cycleInput').value = state.cycleLength;
+  document.getElementById('periodInput').value = state.periodLength;
+  document.getElementById('recent').innerHTML = state.entries.slice().reverse().slice(0,6).map(e=>`<div style="padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.02)"><strong>${e.flow}</strong> • ${e.mood || ''} • ${formatDate(e.date)}<div style="color:var(--muted);font-size:13px">${e.note||''}</div></div>`).join('') || '<div style="color:var(--muted)">No entries</div>';
+  document.getElementById('lastStart').textContent = state.lastStart ? formatDate(state.lastStart) : 'Not set';
+  document.getElementById('insights').textContent = generateInsights();
+  document.getElementById('nextPeriod').textContent = predictNextPeriod();
+  document.getElementById('date').value = isoDate(new Date());
+  renderMoodSummary();
+  renderCalendar();
+}
+
+/* small helpers */
+function getMostCommonFlow(){
+  const counts = {};
+  state.entries.forEach(e=>counts[e.flow]= (counts[e.flow]||0)+1);
+  const keys = Object.keys(counts);
+  if(!keys.length) return '—';
+  return keys.sort((a,b)=>counts[b]-counts[a])[0];
+}
+function generateInsights(){
+  if(!state.entries.length) return 'Add some entries to get personalized insights.';
+  const symptoms = {};
+  state.entries.forEach(e=> (e.symptoms||[]).forEach(s=> symptoms[s]= (symptoms[s]||0)+1));
+  const top = Object.keys(symptoms).length ? Object.entries(symptoms).sort((a,b)=>b[1]-a[1])[0][0] : null;
+  return top ? `You often report ${top}. Consider tracking hydration & rest around those days.` : 'No dominant symptom found yet.';
+}
+function renderMoodSummary(){
+  const last7 = state.entries.slice(-7);
+  const container = document.getElementById('moodSummary');
+  container.innerHTML = '';
+  last7.forEach(e=>{
+    const el = document.createElement('div');
+    el.style.padding='8px'; el.style.borderRadius='10px'; el.style.background='rgba(255,255,255,0.02)'; el.style.marginRight='6px';
+    el.textContent = e.mood || '—';
+    container.appendChild(el);
+  });
+  if(last7.length===0) container.innerHTML = '<div style="color:var(--muted)">No mood data</div>';
+}
+function predictNextPeriod(){
+  if(!state.lastStart) return 'No data';
+  const last = new Date(state.lastStart + 'T00:00:00');
+  const next = new Date(last.getTime() + state.cycleLength*24*60*60*1000);
+  return next.toLocaleDateString();
+}
+
+/* Calendar */
+function renderCalendar(){
+  const grid = document.getElementById('calendarGrid');
+  const monthInput = document.getElementById('calMonth');
+  const now = new Date();
+  const defaultVal = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const [y,m] = (monthInput.value || defaultVal).split('-').map(Number);
+  const first = new Date(y,m-1,1);
+  const startDay = first.getDay(); // 0=Sun
+  const days = new Date(y,m,0).getDate();
+
+  // compute predicted period windows in this month
+  const predicted = new Set();
+  if(state.lastStart){
+    let base = new Date(state.lastStart + 'T00:00:00');
+    // generate a few future cycles and previous, in case base isn't the most recent
+    for(let i=-2;i<8;i++){
+      const start = new Date(base.getTime() + i*state.cycleLength*24*60*60*1000);
+      for(let d=0; d<state.periodLength; d++){
+        const dt = new Date(start.getTime() + d*24*60*60*1000);
+        if(dt.getFullYear()===y && (dt.getMonth()+1)===m) predicted.add(dt.getDate());
+      }
+    }
+  }
+
+  grid.innerHTML = '';
+  // prepend blanks
+  for(let i=0;i<startDay;i++) grid.appendChild(emptyCell());
+  for(let d=1; d<=days; d++){
+    const el = document.createElement('div');
+    el.className='day';
+    if(predicted.has(d)) el.classList.add('flow');
+    const dayNum = document.createElement('div'); dayNum.style.fontWeight='700'; dayNum.textContent = d;
+    const note = document.createElement('div'); note.style.fontSize='12px'; note.style.color='var(--muted)';
+
+    // if there is an entry for this date, show flow
+    const iso = `${String(y)}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const entry = state.entries.find(e=>e.date===iso);
+    if(entry) note.textContent = entry.flow + (entry.mood?(' • '+entry.mood):'');
+    el.appendChild(dayNum); el.appendChild(note);
+    grid.appendChild(el);
+  }
+}
+function emptyCell(){ const e=document.createElement('div'); e.className='day'; e.style.visibility='hidden'; return e; }
+
+/* ---------------------------
+   Tab switching
+   --------------------------- */
+const tabs = document.querySelectorAll('[role="tab"]');
+const sections = document.querySelectorAll('.tab');
+tabs.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    tabs.forEach(b=>b.setAttribute('aria-selected','false'));
+    btn.setAttribute('aria-selected','true');
+    const id = btn.dataset.tab;
+    sections.forEach(s=>{
+      if(s.id===id){ s.style.display='block'; s.setAttribute('aria-hidden','false') }
+      else { s.style.display='none'; s.setAttribute('aria-hidden','true') }
+    });
+  });
+});
+
+/* Affirmations */
+const affirmations = [
+  "You are strong. Your body is normal.",
+  "You deserve rest and care.",
+  "Your feelings are valid.",
+  "Small steps are still progress.",
+  "Your body knows what to do."
+];
+document.getElementById('newAffirm').addEventListener('click', ()=>{
+  document.getElementById('affirmation').textContent = affirmations[Math.floor(Math.random()*affirmations.length)];
+});
+
+/* ---------------------------
+   Tracker interactions
+   --------------------------- */
+document.getElementById('date').value = isoDate(new Date());
+document.querySelectorAll('#tracker .chip[data-mood]').forEach(btn=>{
+  btn.addEventListener('click', ()=> {
+    document.querySelectorAll('#tracker .chip[data-mood]').forEach(b=>b.style.outline='none');
+    btn.style.outline='2px solid rgba(122,211,255,0.12)';
+    btn.setAttribute('aria-pressed','true');
+    btn.closest('.card')?.setAttribute('data-selected-mood', btn.dataset.mood);
+  });
+});
+
+document.getElementById('saveEntry').addEventListener('click', ()=>{
+  const date = document.getElementById('date').value;
+  if(!date){ alert('Select a date'); return; }
+  const flow = document.getElementById('flow').value;
+  const moodBtn = document.querySelector('#tracker .card')?.getAttribute('data-selected-mood') || '';
+  const symptoms = Array.from(document.querySelectorAll('#tracker input[type="checkbox"]:checked')).map(cb=>cb.getAttribute('data-symptom'));
+  const note = document.getElementById('note').value.trim();
+  const entry = { date, flow, mood: moodBtn, symptoms, note };
+  if(flow !== 'None') state.lastStart = date;
+  state.entries = state.entries.filter(e=>e.date!==date);
+  state.entries.push(entry);
+  saveState();
+  // clear inputs
+  document.getElementById('note').value='';
+  document.querySelectorAll('#tracker input[type="checkbox"]').forEach(cb=>cb.checked=false);
+  document.querySelectorAll('#tracker .chip[data-mood]').forEach(b=>{ b.style.outline='none'; b.removeAttribute('aria-pressed') });
+  document.querySelector('#tracker .card')?.removeAttribute('data-selected-mood');
+  // friendly feedback
+  const recentEl = document.getElementById('recent');
+  recentEl.scrollTop = 0;
+});
+
+/* Settings saving */
+document.getElementById('saveSettings').addEventListener('click', ()=>{
+  const c = parseInt(document.getElementById('cycleInput').value) || 28;
+  const p = parseInt(document.getElementById('periodInput').value) || 5;
+  state.cycleLength = c; state.periodLength = p; saveState();
+  alert('Settings saved');
+});
+
+/* Export/Import */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'period_positive_backup.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(confirm('Import backup and replace current data?')){ state = parsed; saveState(); alert('Imported') }
+    }catch(err){ alert('Invalid file') }
+  };
+  reader.readAsText(f);
+});
+
+/* Calendar month init */
+(function initMonth(){
+  const now = new Date();
+  document.getElementById('calMonth').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('calMonth').addEventListener('change', renderCalendar);
+})();
+
+/* initial render */
+renderAll();
+
+/* ---------------------------
+   Hidden Chatbot (single instance)
+   - stores chat history to localStorage under PP_CHAT_KEY
+   - auto-greets first time opened
+   --------------------------- */
+const PP_CHAT_KEY = 'pp_chat_v1';
+let chatHistory = JSON.parse(localStorage.getItem(PP_CHAT_KEY) || '[]');
+
+const bottle = document.getElementById("mystery-bottle");
+const chatWin = document.getElementById("chat-window");
+const chatLog = document.getElementById("chat-log");
+const userInput = document.getElementById("userMsg");
+const sendBtn = document.getElementById("sendBtn");
+
+// render chat history into log
+function renderChat(){
+  chatLog.innerHTML = '';
+  chatHistory.forEach(m=>{
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + (m.sender==='you'?'you':'bot');
+    div.textContent = m.text;
+    chatLog.appendChild(div);
+  });
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+renderChat();
+
+function saveChat(){ localStorage.setItem(PP_CHAT_KEY, JSON.stringify(chatHistory)); }
+
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.pitch = 1; u.rate = 1; u.volume = 0.95;
+    speechSynthesis.cancel(); // stop previous
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function addMessage(sender, text, speakIt=false){
+  chatHistory.push({ sender, text, time: new Date().toISOString() });
+  saveChat();
+  renderChat();
+  if(speakIt && sender==='bot') speak(text);
+}
+
+// simple bot reply rules (can be extended)
+function botReply(userText){
+  let reply = "Hmm, that's interesting!";
+  if(/hello|hi|hey/i.test(userText)) reply = "Hey there 🌸 I'm your secret chat buddy.";
+  else if(/period|cycle/i.test(userText)) reply = "Remember — your cycle is unique and beautiful.";
+  else if(/sad|tired|depress|anxious/i.test(userText)) reply = "Take a deep breath. You deserve to rest and recharge.";
+  else if(/thanks|thank/i.test(userText)) reply = "You're welcome! Keep glowing ✨";
+  else if(/bye|goodbye/i.test(userText)) reply = "Goodbye for now — I’ll be waiting in the bottle 🫶";
+  // add reply with speaking
+  addMessage('bot', reply, true);
+}
+
+// toggle chat window
+bottle.addEventListener('click', ()=>{
+  const isOpen = chatWin.style.display === 'flex';
+  chatWin.style.display = isOpen ? 'none' : 'flex';
+  chatWin.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+
+  // if first time opened ever, auto-greet
+  const seenKey = 'pp_chat_seen_v1';
+  if(!localStorage.getItem(seenKey) && !isOpen){
+    // greet once (text + speech)
+    const greet = "Hi — I'm your hidden wellness buddy. Say hi anytime.";
+    addMessage('bot', greet, true);
+    localStorage.setItem(seenKey, '1');
+  }
+});
+
+// sending
+sendBtn.addEventListener('click', ()=> {
+  const msg = userInput.value.trim();
+  if(!msg) return;
+  addMessage('you', msg, false);
+  userInput.value = '';
+  setTimeout(()=> botReply(msg), 300);
+});
+
+userInput.addEventListener('keypress', e=>{
+  if(e.key === 'Enter') sendBtn.click();
+});
+
+/* expose for debugging if needed */
+window._pp_save = saveState;
+window._pp_state = state;
+window._pp_chat = chatHistory;
+</script>
+</body>
+</html>
